@@ -1,0 +1,3062 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pantau Kontribusi Kelompok | peminjaman-alat-lab</title>
+  <style>
+    /* ==========================================================================
+       Tokens: Daylight Ledger (default) & Slate Ink (dark)
+       Palette: Neutrals + 3 member colors (Cobalt, Emerald, Amber)
+       ========================================================================== */
+    :root {
+      --bg-canvas: #F7F6F2;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #EFECE4;
+      --bg-hover: #F2EFE8;
+      --border-hairline: #DCD7CC;
+      --border-strong: #B8B1A3;
+
+      --ink-primary: #18181B;
+      --ink-secondary: #52525B;
+      --ink-muted: #52525B;
+
+      /* Interactive primary accent (Cobalt) */
+      --accent: #1D4ED8;
+      --accent-hover: #1E40AF;
+      --accent-ink: #FFFFFF;
+      --accent-tint: #EFF6FF;
+
+      /* Member semantic colors (all verified >= 4.5:1 on white) */
+      --panji-color: #1D4ED8;
+      --panji-bg: #EFF6FF;
+      --panji-border: #BFDBFE;
+
+      --dodi-color: #047857;
+      --dodi-bg: #ECFDF5;
+      --dodi-border: #A7F3D0;
+
+      --dewa-color: #B45309;
+      --dewa-bg: #FFFBEB;
+      --dewa-border: #FDE68A;
+
+      --danger-text: #991B1B;
+      --danger-bg: #FEF2F2;
+      --danger-border: #FECACA;
+
+      --warn-text: #92400E;
+      --warn-bg: #FFFBEB;
+      --warn-border: #FCD34D;
+
+      --ok-text: #065F46;
+      --ok-bg: #ECFDF5;
+      --ok-border: #A7F3D0;
+
+      --focus-ring: #1D4ED8;
+      --shadow-card: 0 1px 2px rgba(24, 24, 27, 0.06);
+      --shadow-dialog: 0 18px 40px rgba(24, 24, 27, 0.18);
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+
+      --font-sans: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: ui-monospace, "Cascadia Code", Consolas, "Courier New", monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg-canvas: #111317;
+      --bg-surface: #1A1D23;
+      --bg-subtle: #232730;
+      --bg-hover: #282D37;
+      --border-hairline: #2F3542;
+      --border-strong: #4B5565;
+
+      --ink-primary: #F4F4F5;
+      --ink-secondary: #A1A1AA;
+      --ink-muted: #A1A1AA;
+
+      --accent: #2563EB;
+      --accent-hover: #3B82F6;
+      --accent-ink: #FFFFFF;
+      --accent-tint: #172554;
+
+      --panji-color: #60A5FA;
+      --panji-bg: #172554;
+      --panji-border: #1E40AF;
+
+      --dodi-color: #34D399;
+      --dodi-bg: #062E24;
+      --dodi-border: #047857;
+
+      --dewa-color: #FBBF24;
+      --dewa-bg: #2E1F05;
+      --dewa-border: #92400E;
+
+      --danger-text: #FCA5A5;
+      --danger-bg: #2B1518;
+      --danger-border: #7F1D1D;
+
+      --warn-text: #FCD34D;
+      --warn-bg: #2D2108;
+      --warn-border: #92400E;
+
+      --ok-text: #6EE7B7;
+      --ok-bg: #062E24;
+      --ok-border: #047857;
+
+      --focus-ring: #60A5FA;
+      --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-dialog: 0 20px 44px rgba(0, 0, 0, 0.55);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* Base interactive affordances (R-32, R-39) */
+    a[href],
+    button,
+    select,
+    summary,
+    label[for],
+    input[type="checkbox"],
+    input[type="radio"] {
+      cursor: pointer;
+    }
+
+    button:disabled,
+    select:disabled,
+    input:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    /* ==========================================================================
+       Layout Shell
+       ========================================================================== */
+    .app-shell {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: clamp(16px, 2.5vw, 32px) clamp(14px, 3vw, 28px) 48px;
+    }
+
+    /* Top Header */
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border-hairline);
+      margin-bottom: 24px;
+    }
+
+    .repo-identity {
+      min-width: 0;
+      flex: 1 1 300px;
+    }
+
+    .repo-eyebrow {
+      font-size: 0.875rem;
+      color: var(--ink-secondary);
+      margin: 0 0 4px 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .repo-link {
+      color: var(--ink-secondary);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      word-break: break-word;
+    }
+
+    .repo-link:hover {
+      color: var(--ink-primary);
+    }
+
+    h1 {
+      font-size: clamp(1.375rem, 2.6vw, 1.875rem);
+      line-height: 1.2;
+      margin: 0 0 6px 0;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .sync-meta {
+      font-size: 0.875rem;
+      color: var(--ink-secondary);
+      margin: 0;
+    }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Buttons & Form Controls (min 44px tap target on touch) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      color: var(--ink-primary);
+      font-family: inherit;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background-color 120ms ease, border-color 120ms ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background-color: var(--bg-hover);
+      border-color: var(--ink-secondary);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-sm {
+      min-height: 44px;
+      padding: 0 12px;
+      font-size: 0.875rem;
+    }
+
+    .control-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .control-label {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .select-input,
+    .text-input {
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      color: var(--ink-primary);
+      font-family: inherit;
+      font-size: 0.9375rem;
+      max-width: 100%;
+    }
+
+    .select-input:hover:not(:disabled),
+    .text-input:hover:not(:disabled) {
+      border-color: var(--ink-primary);
+    }
+
+    /* Toolbar strip */
+    .control-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .control-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 14px;
+      flex: 1 1 auto;
+    }
+
+    .checkbox-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 4px;
+      font-size: 0.9375rem;
+      font-weight: 500;
+      color: var(--ink-primary);
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--accent);
+    }
+
+    /* Status / Alert Banners (Loading, Error, Unmapped, Rate Limit) */
+    .banner {
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      border: 1px solid var(--border-hairline);
+      background-color: var(--bg-surface);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .banner-loading {
+      border-color: var(--panji-border);
+      background-color: var(--panji-bg);
+      color: var(--ink-primary);
+    }
+
+    .banner-error {
+      border-color: var(--danger-border);
+      background-color: var(--danger-bg);
+      color: var(--danger-text);
+    }
+
+    .banner-warn {
+      border-color: var(--warn-border);
+      background-color: var(--warn-bg);
+      color: var(--warn-text);
+    }
+
+    .banner-title {
+      font-weight: 700;
+      margin: 0 0 2px 0;
+      font-size: 0.9375rem;
+    }
+
+    .banner-desc {
+      margin: 0;
+      font-size: 0.875rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       Section 1: Target vs Actual Comparison (Primary Focal Point)
+       ========================================================================== */
+    .section-block {
+      margin-bottom: 28px;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px 16px;
+      margin-bottom: 14px;
+    }
+
+    h2 {
+      font-size: 1.1875rem;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+
+    .section-note {
+      font-size: 0.875rem;
+      color: var(--ink-secondary);
+      margin: 0;
+    }
+
+    .comparison-panel {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: clamp(16px, 2.5vw, 24px);
+      box-shadow: var(--shadow-card);
+      margin-bottom: 18px;
+    }
+
+    .bar-row {
+      margin-bottom: 16px;
+    }
+
+    .bar-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .bar-row-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 0.875rem;
+    }
+
+    .bar-row-title {
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .bar-row-values {
+      color: var(--ink-secondary);
+      font-size: 0.8125rem;
+    }
+
+    .stacked-track {
+      display: flex;
+      width: 100%;
+      height: 30px;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .stacked-seg {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      white-space: nowrap;
+      overflow: hidden;
+      padding: 0 6px;
+      transition: width 220ms ease;
+    }
+
+    .seg-panji {
+      background-color: #1D4ED8;
+    }
+
+    .seg-dodi {
+      background-color: #047857;
+    }
+
+    .seg-dewa {
+      background-color: #B45309;
+    }
+
+    /* Dark mode segments keep white text >= 4.5:1 contrast */
+    [data-theme="dark"] .seg-panji {
+      background-color: #1D4ED8;
+    }
+
+    [data-theme="dark"] .seg-dodi {
+      background-color: #047857;
+    }
+
+    [data-theme="dark"] .seg-dewa {
+      background-color: #92400E;
+    }
+
+    .bar-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 20px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-hairline);
+      font-size: 0.875rem;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .legend-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       Member Cards: 3-state responsive grid (1 col -> 2 col -> weighted 3 col)
+       ========================================================================== */
+    .member-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 640px) {
+      .member-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .member-card-lead {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (min-width: 960px) {
+      /* Weighted 40 : 30 : 30 column rhythm reflects real split */
+      .member-grid {
+        grid-template-columns: 1.25fr 1fr 1fr;
+      }
+      .member-card-lead {
+        grid-column: auto;
+      }
+    }
+
+    .member-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .member-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .member-name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .member-badge-initial {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1rem;
+      flex-shrink: 0;
+      border: 1px solid transparent;
+    }
+
+    .member-panji .member-badge-initial {
+      background-color: var(--panji-bg);
+      color: var(--panji-color);
+      border-color: var(--panji-border);
+    }
+
+    .member-dodi .member-badge-initial {
+      background-color: var(--dodi-bg);
+      color: var(--dodi-color);
+      border-color: var(--dodi-border);
+    }
+
+    .member-dewa .member-badge-initial {
+      background-color: var(--dewa-bg);
+      color: var(--dewa-color);
+      border-color: var(--dewa-border);
+    }
+
+    .member-name {
+      margin: 0;
+      font-size: 1.125rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .member-target-label {
+      font-size: 0.8125rem;
+      color: var(--ink-secondary);
+      margin: 2px 0 0 0;
+    }
+
+    .status-tag {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .status-ok {
+      background-color: var(--ok-bg);
+      color: var(--ok-text);
+      border-color: var(--ok-border);
+    }
+
+    .status-warn {
+      background-color: var(--warn-bg);
+      color: var(--warn-text);
+      border-color: var(--warn-border);
+    }
+
+    .status-behind {
+      background-color: var(--danger-bg);
+      color: var(--danger-text);
+      border-color: var(--danger-border);
+    }
+
+    .member-score-block {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-canvas);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .member-actual-pct {
+      font-size: clamp(1.625rem, 2.5vw, 2rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+
+    .member-delta {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      text-align: right;
+    }
+
+    .delta-need {
+      color: var(--danger-text);
+      font-weight: 700;
+    }
+
+    .delta-ok {
+      color: var(--ok-text);
+      font-weight: 700;
+    }
+
+    .target-meter-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .target-meter-track {
+      position: relative;
+      height: 12px;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      overflow: visible;
+    }
+
+    .target-meter-fill {
+      height: 100%;
+      border-radius: var(--radius-sm);
+      transition: width 220ms ease;
+    }
+
+    .member-panji .target-meter-fill {
+      background-color: var(--panji-color);
+    }
+
+    .member-dodi .target-meter-fill {
+      background-color: var(--dodi-color);
+    }
+
+    .member-dewa .target-meter-fill {
+      background-color: var(--dewa-color);
+    }
+
+    .target-meter-marker {
+      position: absolute;
+      top: -4px;
+      bottom: -4px;
+      width: 3px;
+      background-color: var(--ink-primary);
+      border-radius: 2px;
+      transform: translateX(-50%);
+    }
+
+    .target-action-note {
+      margin: 0;
+      font-size: 0.8125rem;
+      color: var(--ink-primary);
+      line-height: 1.4;
+    }
+
+    .gap-summary-line {
+      margin: 12px 0 0 0;
+      font-size: 0.875rem;
+      color: var(--ink-primary);
+      font-weight: 500;
+    }
+
+    /* ==========================================================================
+       Section 2b: Panduan Final Roadmap & Branch Checklist
+       ========================================================================== */
+    .guide-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .branch-status-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 10px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-hairline);
+      background-color: var(--bg-surface);
+      font-size: 0.8125rem;
+    }
+
+    .branch-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+
+    .branch-pill-ok {
+      background-color: var(--ok-bg);
+      color: var(--ok-text);
+      border-color: var(--ok-border);
+    }
+
+    .guide-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .guide-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .guide-row:last-child {
+      border-bottom: 0;
+    }
+
+    .guide-row:hover {
+      background-color: var(--bg-hover);
+    }
+
+    .guide-row-main {
+      flex: 1 1 320px;
+      min-width: 0;
+    }
+
+    .guide-row-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .guide-commit-code {
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      word-break: break-word;
+    }
+
+    .guide-row-sub {
+      font-size: 0.8125rem;
+      color: var(--ink-secondary);
+      margin: 0;
+    }
+
+    .guide-row-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .member-metrics-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 14px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .metric-cell-label {
+      display: block;
+      font-size: 0.8125rem;
+      color: var(--ink-secondary);
+    }
+
+    .metric-cell-val {
+      display: block;
+      font-size: 0.9375rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .member-foot {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-hairline);
+      font-size: 0.8125rem;
+      color: var(--ink-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      word-break: break-word;
+    }
+
+    /* ==========================================================================
+       Section 2: Unmapped Authors Panel
+       ========================================================================== */
+    .unmapped-panel {
+      background-color: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      margin-bottom: 28px;
+    }
+
+    .unmapped-title {
+      margin: 0 0 4px 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--warn-text);
+    }
+
+    .unmapped-desc {
+      margin: 0 0 14px 0;
+      font-size: 0.875rem;
+      color: var(--ink-primary);
+    }
+
+    .unmapped-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .unmapped-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+    }
+
+    .unmapped-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* ==========================================================================
+       Section 3: Commit History Ledger
+       ========================================================================== */
+    .commits-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .commits-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-hairline);
+      background-color: var(--bg-canvas);
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      color: var(--ink-primary);
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    .filter-btn:hover {
+      background-color: var(--bg-hover);
+    }
+
+    .filter-btn[aria-pressed="true"] {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .search-wrap {
+      flex: 1 1 220px;
+      max-width: 320px;
+    }
+
+    .search-wrap .text-input {
+      width: 100%;
+    }
+
+    /* Desktop table vs Mobile stacked rows (zero horizontal overflow) */
+    .commit-table-wrap {
+      width: 100%;
+    }
+
+    .commit-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    .commit-table th {
+      padding: 12px 16px;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      border-bottom: 1px solid var(--border-hairline);
+      background-color: var(--bg-surface);
+    }
+
+    .commit-table td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-hairline);
+      vertical-align: top;
+      font-size: 0.9375rem;
+    }
+
+    .commit-table tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .commit-table tbody tr:hover {
+      background-color: var(--bg-hover);
+    }
+
+    .commit-msg-link {
+      color: var(--ink-primary);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .commit-msg-link:hover {
+      text-decoration: underline;
+      color: var(--accent);
+    }
+
+    .commit-subline {
+      font-size: 0.8125rem;
+      color: var(--ink-secondary);
+      margin-top: 3px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+    }
+
+    .diff-add {
+      color: var(--dodi-color);
+      font-weight: 600;
+    }
+
+    .diff-del {
+      color: var(--danger-text);
+      font-weight: 600;
+    }
+
+    .member-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: var(--radius-sm);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .chip-panji {
+      background-color: var(--panji-bg);
+      color: var(--panji-color);
+      border-color: var(--panji-border);
+    }
+
+    .chip-dodi {
+      background-color: var(--dodi-bg);
+      color: var(--dodi-color);
+      border-color: var(--dodi-border);
+    }
+
+    .chip-dewa {
+      background-color: var(--dewa-bg);
+      color: var(--dewa-color);
+      border-color: var(--dewa-border);
+    }
+
+    .chip-unmapped {
+      background-color: var(--warn-bg);
+      color: var(--warn-text);
+      border-color: var(--warn-border);
+    }
+
+    @media (max-width: 760px) {
+      .commit-table thead {
+        display: none;
+      }
+
+      .commit-table,
+      .commit-table tbody,
+      .commit-table tr,
+      .commit-table td {
+        display: block;
+        width: 100%;
+      }
+
+      .commit-table tr {
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--border-hairline);
+      }
+
+      .commit-table tr:last-child {
+        border-bottom: 0;
+      }
+
+      .commit-table td {
+        padding: 4px 0;
+        border-bottom: 0;
+      }
+    }
+
+    .empty-box {
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--ink-secondary);
+    }
+
+    .empty-box h3 {
+      margin: 0 0 6px 0;
+      color: var(--ink-primary);
+      font-size: 1.0625rem;
+    }
+
+    .empty-box p {
+      margin: 0 0 16px 0;
+      font-size: 0.9375rem;
+    }
+
+    /* ==========================================================================
+       Settings Modal Dialog
+       ========================================================================== */
+    dialog.settings-dialog {
+      width: min(640px, calc(100vw - 24px));
+      max-height: calc(100dvh - 32px);
+      overflow-y: auto;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      background-color: var(--bg-surface);
+      color: var(--ink-primary);
+      padding: 0;
+      box-shadow: var(--shadow-dialog);
+    }
+
+    dialog.settings-dialog::backdrop {
+      background-color: rgba(15, 23, 42, 0.55);
+    }
+
+    .dialog-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .dialog-head h2 {
+      font-size: 1.125rem;
+      margin: 0;
+    }
+
+    .dialog-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 520px) {
+      .field-grid-2 {
+        grid-template-columns: 2fr 1fr;
+      }
+    }
+
+    .member-setting-box {
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      background-color: var(--bg-canvas);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .field-hint {
+      font-size: 0.8125rem;
+      color: var(--ink-secondary);
+      margin: 0;
+    }
+
+    .dialog-foot {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 20px;
+      border-top: 1px solid var(--border-hairline);
+      background-color: var(--bg-canvas);
+    }
+
+    .dialog-foot-right {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    footer.app-footer {
+      margin-top: 32px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-hairline);
+      font-size: 0.8125rem;
+      color: var(--ink-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px 16px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="repo-identity">
+        <p class="repo-eyebrow">
+          <span>Repository GitHub:</span>
+          <a id="repo-url-link" class="repo-link mono" href="https://github.com/dhitxyz/peminjaman-alat-lab" target="_blank" rel="noopener noreferrer">dhitxyz/peminjaman-alat-lab</a>
+        </p>
+        <h1>Cek Pembagian Kerja Kelompok</h1>
+        <p id="sync-meta" class="sync-meta">Siap memuat data dari GitHub API.</p>
+      </div>
+
+      <div class="top-actions">
+        <button id="refresh-btn" type="button" class="btn btn-primary">Muat Ulang Data</button>
+        <button id="open-settings-btn" type="button" class="btn">Pengaturan Repo &amp; Anggota</button>
+        <button id="theme-toggle-btn" type="button" class="btn" aria-pressed="false">Mode Gelap</button>
+      </div>
+    </header>
+
+    <main>
+      <section aria-label="Filter dan metode perhitungan" class="control-strip">
+        <div class="control-group">
+          <div class="control-field">
+            <label for="branch-select" class="control-label">Branch yang dicek</label>
+            <select id="branch-select" class="select-input">
+              <option value="__ALL__">Semua Branch (gabung unik)</option>
+            </select>
+          </div>
+
+          <div class="control-field">
+            <label for="scope-select" class="control-label">Acuan persentase</label>
+            <select id="scope-select" class="select-input">
+              <option value="project">Target Aplikasi Selesai (0% s.d. 100%)</option>
+              <option value="relative">Porsi Relatif Push Masuk (total 100%)</option>
+            </select>
+          </div>
+
+          <div class="control-field" id="project-commits-field">
+            <label for="project-commits-input" class="control-label">Target commit selesai</label>
+            <input id="project-commits-input" type="number" min="1" max="5000" class="text-input tabular" style="width: 112px;">
+          </div>
+
+          <div class="control-field" id="project-lines-field">
+            <label for="project-lines-input" class="control-label">Target baris kode selesai</label>
+            <input id="project-lines-input" type="number" min="100" max="1000000" step="500" class="text-input tabular" style="width: 132px;">
+          </div>
+
+          <div class="control-field">
+            <label for="metric-select" class="control-label">Rumus perhitungan</label>
+            <select id="metric-select" class="select-input">
+              <option value="combined">Gabungan (50% Commit + 50% Baris Kode)</option>
+              <option value="commits">Jumlah Commit saja</option>
+              <option value="lines">Perubahan Baris Kode saja (+ / -)</option>
+            </select>
+          </div>
+
+          <div class="control-field">
+            <label for="auto-refresh-select" class="control-label">Sinkronisasi real-time</label>
+            <select id="auto-refresh-select" class="select-input">
+              <option value="5">Setiap 5 detik</option>
+              <option value="10">Setiap 10 detik</option>
+              <option value="30">Setiap 30 detik</option>
+              <option value="60">Setiap 60 detik</option>
+              <option value="0">Mati (Manual saja)</option>
+            </select>
+          </div>
+
+          <label for="exclude-merges-chk" class="checkbox-row">
+            <input id="exclude-merges-chk" type="checkbox" checked>
+            <span>Abaikan merge commit</span>
+          </label>
+
+          <label for="exclude-setup-lines-chk" class="checkbox-row">
+            <input id="exclude-setup-lines-chk" type="checkbox" checked>
+            <span>Abaikan baris template awal (51c6fa1)</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- Dynamic Status Banners (Loading / Error) -->
+      <div id="loading-banner" class="banner banner-loading hidden" role="status" aria-live="polite">
+        <div>
+          <p class="banner-title">Memuat data repository dari GitHub...</p>
+          <p id="loading-detail" class="banner-desc">Mengambil daftar branch dan riwayat commit.</p>
+        </div>
+      </div>
+
+      <div id="error-banner" class="banner banner-error hidden" role="alert">
+        <div>
+          <p id="error-title" class="banner-title">Gagal memuat data GitHub</p>
+          <p id="error-detail" class="banner-desc"></p>
+        </div>
+        <button id="error-retry-btn" type="button" class="btn btn-sm">Coba Lagi</button>
+      </div>
+
+      <!-- Section 1: Target vs Realisasi -->
+      <section class="section-block" aria-labelledby="heading-split">
+        <div class="section-header">
+          <h2 id="heading-split">Perbandingan Target vs Realisasi</h2>
+          <p id="formula-caption" class="section-note">Target kelompok: Panji 40%, Dodi 30%, Dewa 30%.</p>
+        </div>
+
+        <div class="comparison-panel">
+          <div class="bar-row">
+            <div class="bar-row-head">
+              <span class="bar-row-title">Target Pembagian</span>
+              <span id="target-summary-text" class="bar-row-values tabular">Panji 40% | Dodi 30% | Dewa 30%</span>
+            </div>
+            <div class="stacked-track" aria-label="Grafik target pembagian kerja">
+              <div id="target-bar-panji" class="stacked-seg seg-panji tabular" style="width: 40%">40%</div>
+              <div id="target-bar-dodi" class="stacked-seg seg-dodi tabular" style="width: 30%">30%</div>
+              <div id="target-bar-dewa" class="stacked-seg seg-dewa tabular" style="width: 30%">30%</div>
+            </div>
+          </div>
+
+          <div class="bar-row">
+            <div class="bar-row-head">
+              <span class="bar-row-title">Realisasi Push GitHub</span>
+              <span id="actual-summary-text" class="bar-row-values tabular">Menunggu data commit...</span>
+            </div>
+            <div class="stacked-track" aria-label="Grafik realisasi kontribusi GitHub">
+              <div id="actual-bar-panji" class="stacked-seg seg-panji tabular" style="width: 0%"></div>
+              <div id="actual-bar-dodi" class="stacked-seg seg-dodi tabular" style="width: 0%"></div>
+              <div id="actual-bar-dewa" class="stacked-seg seg-dewa tabular" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="bar-legend">
+            <span class="legend-item">
+              <span class="legend-swatch seg-panji" aria-hidden="true"></span>
+              <span>Panji</span>
+            </span>
+            <span class="legend-item">
+              <span class="legend-swatch seg-dodi" aria-hidden="true"></span>
+              <span>Dodi</span>
+            </span>
+            <span class="legend-item">
+              <span class="legend-swatch seg-dewa" aria-hidden="true"></span>
+              <span>Dewa</span>
+            </span>
+          </div>
+          <p id="gap-summary-line" class="gap-summary-line tabular">Menghitung selisih ke target masing-masing anggota...</p>
+        </div>
+
+        <div id="member-cards-grid" class="member-grid"></div>
+      </section>
+
+      <!-- Section 2: Unmapped Authors -->
+      <section id="unmapped-section" class="unmapped-panel hidden" aria-labelledby="heading-unmapped">
+        <h2 id="heading-unmapped" class="unmapped-title">Kontributor GitHub Belum Terpetakan</h2>
+        <p class="unmapped-desc">Commit dari akun berikut ditemukan di repo, tetapi belum terhubung ke Panji, Dodi, atau Dewa. Klik nama anggota untuk langsung memetakan akunnya.</p>
+        <div id="unmapped-list" class="unmapped-list"></div>
+      </section>
+
+      <!-- Section 2b: Checklist Panduan Final (PDF Kelompok 2) -->
+      <section class="section-block" aria-labelledby="heading-guide">
+        <div class="section-header">
+          <h2 id="heading-guide">Checklist Langkah Panduan Final (28 Langkah)</h2>
+          <p id="guide-progress-label" class="section-note tabular">0 dari 28 langkah sudah di-push ke GitHub</p>
+        </div>
+
+        <div class="guide-card">
+          <div id="branch-status-strip" class="branch-status-strip" aria-label="Status branch wajib panduan"></div>
+
+          <div class="commits-toolbar">
+            <div class="filter-pills" role="group" aria-label="Filter checklist berdasarkan anggota">
+              <button type="button" class="filter-btn" data-guide-filter="all" aria-pressed="true">Semua (28)</button>
+              <button type="button" class="filter-btn" data-guide-filter="panji" aria-pressed="false">Panji (14)</button>
+              <button type="button" class="filter-btn" data-guide-filter="dodi" aria-pressed="false">Dodi (7)</button>
+              <button type="button" class="filter-btn" data-guide-filter="dewa" aria-pressed="false">Dewa (7)</button>
+            </div>
+            <span class="section-note">Otomatis tercentang saat pesan commit di-push ke GitHub. Commit awal 51c6fa1 sudah selesai di main.</span>
+          </div>
+
+          <div id="guide-steps-list" class="guide-list"></div>
+        </div>
+      </section>
+
+      <!-- Section 3: Commit History Ledger -->
+      <section class="section-block" aria-labelledby="heading-commits">
+        <div class="section-header">
+          <h2 id="heading-commits">Daftar Pekerjaan yang Sudah Di-push</h2>
+          <p id="commits-count-label" class="section-note tabular">0 commit ditampilkan</p>
+        </div>
+
+        <div class="commits-card">
+          <div class="commits-toolbar">
+            <div class="filter-pills" role="group" aria-label="Filter berdasarkan anggota">
+              <button type="button" class="filter-btn" data-member-filter="all" aria-pressed="true">Semua</button>
+              <button type="button" class="filter-btn" data-member-filter="panji" aria-pressed="false">Panji</button>
+              <button type="button" class="filter-btn" data-member-filter="dodi" aria-pressed="false">Dodi</button>
+              <button type="button" class="filter-btn" data-member-filter="dewa" aria-pressed="false">Dewa</button>
+              <button type="button" class="filter-btn" data-member-filter="unmapped" aria-pressed="false">Belum Terpetakan</button>
+            </div>
+
+            <div class="search-wrap">
+              <label for="commit-search-input" class="sr-only">Cari pesan commit atau kode SHA</label>
+              <input id="commit-search-input" type="search" class="text-input" placeholder="Cari pesan commit atau SHA...">
+            </div>
+          </div>
+
+          <div id="commit-table-container" class="commit-table-wrap"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span>Data diambil langsung dari GitHub REST API untuk commit yang sudah di-push.</span>
+      <span id="rate-limit-note" class="tabular"></span>
+    </footer>
+  </div>
+
+  <!-- Settings Dialog -->
+  <dialog id="settings-dialog" class="settings-dialog" aria-labelledby="settings-title">
+    <form id="settings-form" method="dialog">
+      <div class="dialog-head">
+        <h2 id="settings-title">Pengaturan Repository &amp; Anggota</h2>
+        <button id="close-settings-btn" type="button" class="btn btn-sm" aria-label="Tutup pengaturan">Tutup</button>
+      </div>
+
+      <div class="dialog-body">
+        <div class="field-grid field-grid-2">
+          <div class="control-field">
+            <label for="cfg-repo" class="control-label">URL atau Nama Repo (owner/repo)</label>
+            <input id="cfg-repo" type="text" class="text-input" required placeholder="dhitxyz/peminjaman-alat-lab">
+          </div>
+
+          <div class="control-field">
+            <label for="cfg-token" class="control-label">GitHub Token (Opsional)</label>
+            <input id="cfg-token" type="password" class="text-input" placeholder="ghp_... (jika rate limit)">
+          </div>
+        </div>
+        <p class="field-hint">Repo public bisa langsung dicek tanpa token (batas 60 request/jam dari GitHub). Token hanya disimpan di browser Anda sendiri (localStorage).</p>
+
+        <div class="member-setting-box">
+          <div class="field-grid field-grid-2">
+            <div class="control-field">
+              <label for="cfg-alias-panji" class="control-label">Alias GitHub / Nama / Email Panji</label>
+              <input id="cfg-alias-panji" type="text" class="text-input" placeholder="dhitxyz, dekpanji23@gmail.com">
+            </div>
+            <div class="control-field">
+              <label for="cfg-target-panji" class="control-label">Target Panji (%)</label>
+              <input id="cfg-target-panji" type="number" min="0" max="100" class="text-input tabular" required>
+            </div>
+          </div>
+        </div>
+
+        <div class="member-setting-box">
+          <div class="field-grid field-grid-2">
+            <div class="control-field">
+              <label for="cfg-alias-dodi" class="control-label">Alias GitHub / Nama / Email Dodi</label>
+              <input id="cfg-alias-dodi" type="text" class="text-input" placeholder="username-github-dodi, email@contoh.com">
+            </div>
+            <div class="control-field">
+              <label for="cfg-target-dodi" class="control-label">Target Dodi (%)</label>
+              <input id="cfg-target-dodi" type="number" min="0" max="100" class="text-input tabular" required>
+            </div>
+          </div>
+        </div>
+
+        <div class="member-setting-box">
+          <div class="field-grid field-grid-2">
+            <div class="control-field">
+              <label for="cfg-alias-dewa" class="control-label">Alias GitHub / Nama / Email Dewa</label>
+              <input id="cfg-alias-dewa" type="text" class="text-input" placeholder="username-github-dewa, email@contoh.com">
+            </div>
+            <div class="control-field">
+              <label for="cfg-target-dewa" class="control-label">Target Dewa (%)</label>
+              <input id="cfg-target-dewa" type="number" min="0" max="100" class="text-input tabular" required>
+            </div>
+          </div>
+        </div>
+
+        <p id="settings-validation-msg" class="field-hint"></p>
+      </div>
+
+      <div class="dialog-foot">
+        <button id="reset-settings-btn" type="button" class="btn btn-sm">Reset Default</button>
+        <div class="dialog-foot-right">
+          <button id="cancel-settings-btn" type="button" class="btn">Batal</button>
+          <button id="save-settings-btn" type="submit" class="btn btn-primary">Simpan &amp; Muat Ulang</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_CONFIG_KEY = "gh_group_tracker_config_v3";
+      const STORAGE_CONFIG_V2_KEY = "gh_group_tracker_config_v2";
+      const STORAGE_CONFIG_V1_KEY = "gh_group_tracker_config_v1";
+      const STORAGE_STATS_CACHE_KEY = "gh_group_tracker_commit_stats_v1";
+      const STORAGE_THEME_KEY = "gh_group_tracker_theme_v1";
+
+      const DEFAULT_CONFIG = {
+        repoInput: "https://github.com/dhitxyz/peminjaman-alat-lab.git",
+        token: "",
+        branch: "__ALL__",
+        scopeMode: "project",
+        projectTargetCommits: 29,
+        projectTargetLines: 12000,
+        metric: "combined",
+        autoRefreshSec: 10,
+        excludeMerges: true,
+        excludeSetupLines: true,
+        members: {
+          panji: {
+            id: "panji",
+            name: "Panji",
+            nim: "2401010027",
+            role: "Fondasi, modul Transaksi Pinjam & Kembali, Dashboard, dan Finalisasi",
+            pdfCommitRange: "15 commit (1 awal + 14 langkah)",
+            expectedBranches: ["main", "feat/peminjaman", "feat/integrasi", "feat/finalisasi"],
+            target: 40,
+            aliases: ["dhitxyz", "dekpanji23@gmail.com", "panji"]
+          },
+          dodi: {
+            id: "dodi",
+            name: "Dodi",
+            fullName: "I Made Dodi Juliana Putra",
+            nim: "2401010019",
+            role: "Modul Data Alat",
+            pdfCommitRange: "7 commit (A1-A7)",
+            expectedBranches: ["feat/alat"],
+            target: 30,
+            aliases: ["dodi"]
+          },
+          dewa: {
+            id: "dewa",
+            name: "Dewa",
+            fullName: "I Dewa Ageng Semara Kepakisan",
+            nim: "2401010021",
+            role: "Modul Data Peminjam",
+            pdfCommitRange: "7 commit (B1-B7)",
+            expectedBranches: ["feat/peminjam"],
+            target: 30,
+            aliases: ["dewa"]
+          }
+        }
+      };
+
+      const GUIDE_STEPS = [
+        { id: "F1", memberId: "panji", stage: "03. Fondasi (F1)", branch: "main", commitMsg: "feat: fondasi UI dan navigasi", desc: "Buat tema, widget bersama, DateHelper, navigasi 4 tab dengan placeholder sesuai kontrak; siapkan integration_test SDK" },
+        { id: "F2", memberId: "panji", stage: "03. Fondasi (F2)", branch: "main", commitMsg: "feat: database lokal", desc: "Buat DatabaseHelper dan tiga tabel sesuai SQL, aktifkan PRAGMA foreign_keys = ON" },
+        { id: "F3", memberId: "panji", stage: "03. Fondasi (F3)", branch: "main", commitMsg: "feat: model data", desc: "Buat tiga model dan mapping sesuai kontrak; uji fondasi dan sesuaikan test bawaan" },
+        { id: "A1", memberId: "dodi", stage: "04. Data Alat (A1)", branch: "feat/alat", commitMsg: "feat: DAO alat", desc: "Buat AlatDao sesuai kontrak, validasi kode, stok, dan proteksi riwayat" },
+        { id: "A2", memberId: "dodi", stage: "04. Data Alat (A2)", branch: "feat/alat", commitMsg: "feat: daftar alat", desc: "Buat AlatPage dengan daftar, loading, error, empty state, dan tombol tambah" },
+        { id: "A3", memberId: "dodi", stage: "04. Data Alat (A3)", branch: "feat/alat", commitMsg: "feat: pencarian alat", desc: "Tambahkan pencarian nama atau kode alat secara langsung" },
+        { id: "A4", memberId: "dodi", stage: "04. Data Alat (A4)", branch: "feat/alat", commitMsg: "feat: tambah alat", desc: "Buat form tambah alat (FormAlatPage), validasi field, simpan, dan refresh daftar" },
+        { id: "A5", memberId: "dodi", stage: "04. Data Alat (A5)", branch: "feat/alat", commitMsg: "feat: ubah alat", desc: "Hubungkan form edit, cek kode unik kecuali ID sendiri, lindungi stok/kondisi saat pinjaman aktif" },
+        { id: "A6", memberId: "dodi", stage: "04. Data Alat (A6)", branch: "feat/alat", commitMsg: "feat: hapus alat", desc: "Tambahkan hapus dengan konfirmasi dan larangan hapus jika memiliki riwayat" },
+        { id: "A7", memberId: "dodi", stage: "04. Data Alat (A7)", branch: "feat/alat", commitMsg: "docs: finalisasi modul alat", desc: "Rapikan UI, uji A1-A7, dan buat docs/alat.md dengan cara pakai serta hasil uji aktual" },
+        { id: "B1", memberId: "dewa", stage: "05. Data Peminjam (B1)", branch: "feat/peminjam", commitMsg: "feat: DAO peminjam", desc: "Buat PeminjamDao sesuai kontrak, validasi NIM unik, dan proteksi riwayat" },
+        { id: "B2", memberId: "dewa", stage: "05. Data Peminjam (B2)", branch: "feat/peminjam", commitMsg: "feat: daftar peminjam", desc: "Buat PeminjamPage dengan daftar, loading, error, empty state, dan tombol tambah" },
+        { id: "B3", memberId: "dewa", stage: "05. Data Peminjam (B3)", branch: "feat/peminjam", commitMsg: "feat: pencarian peminjam", desc: "Tambahkan pencarian nama atau NIM peminjam" },
+        { id: "B4", memberId: "dewa", stage: "05. Data Peminjam (B4)", branch: "feat/peminjam", commitMsg: "feat: tambah peminjam", desc: "Buat form tambah (FormPeminjamPage), validator NIM/HP angka dan field wajib, simpan, dan refresh" },
+        { id: "B5", memberId: "dewa", stage: "05. Data Peminjam (B5)", branch: "feat/peminjam", commitMsg: "feat: ubah peminjam", desc: "Hubungkan form edit, pastikan NIM sendiri tidak dianggap duplikat" },
+        { id: "B6", memberId: "dewa", stage: "05. Data Peminjam (B6)", branch: "feat/peminjam", commitMsg: "feat: hapus peminjam", desc: "Buat hapus dengan konfirmasi dan tolak jika memiliki riwayat" },
+        { id: "B7", memberId: "dewa", stage: "05. Data Peminjam (B7)", branch: "feat/peminjam", commitMsg: "docs: finalisasi modul peminjam", desc: "Rapikan UI, uji B1-B7, dan buat docs/peminjam.md dengan cara pakai serta hasil uji aktual" },
+        { id: "C1", memberId: "panji", stage: "06. Transaksi (C1)", branch: "feat/peminjaman", commitMsg: "feat: DAO transaksi", desc: "Buat PeminjamanDao dengan JOIN, insert dan kembali atomik, proteksi stok dan status" },
+        { id: "C2", memberId: "panji", stage: "06. Transaksi (C2)", branch: "feat/peminjaman", commitMsg: "feat: daftar transaksi", desc: "Buat PeminjamanPage dengan nama hasil JOIN, status, tanggal, loading, dan empty state" },
+        { id: "C3", memberId: "panji", stage: "06. Transaksi (C3)", branch: "feat/peminjaman", commitMsg: "feat: form pinjam", desc: "Buat FormPeminjamanPage dengan DAO master asli, dropdown, dan validasi tanggal/jumlah" },
+        { id: "C4", memberId: "panji", stage: "06. Transaksi (C4)", branch: "feat/peminjaman", commitMsg: "feat: simpan pinjam", desc: "Hubungkan simpan ke DAO, tangani error, cegah double tap, dan refresh" },
+        { id: "C5", memberId: "panji", stage: "06. Transaksi (C5)", branch: "feat/peminjaman", commitMsg: "feat: pengembalian", desc: "Buat DetailPeminjamanPage dan pengembalian dengan konfirmasi, proteksi ganda, dan refresh" },
+        { id: "C6", memberId: "panji", stage: "06. Transaksi (C6)", branch: "feat/peminjaman", commitMsg: "feat: filter transaksi", desc: "Tambahkan pencarian nama dan filter status eksklusif" },
+        { id: "C7", memberId: "panji", stage: "06. Transaksi (C7)", branch: "feat/peminjaman", commitMsg: "feat: keterlambatan", desc: "Hitung status tampilan dan hari terlambat dengan DateHelper pada daftar/detail" },
+        { id: "C8", memberId: "panji", stage: "06. Transaksi (C8)", branch: "feat/peminjaman", commitMsg: "docs: finalisasi transaksi", desc: "Rapikan UI, uji C1-C8, dan buat docs/peminjaman.md tanpa data debug produksi" },
+        { id: "D1", memberId: "panji", stage: "07. Integrasi (D1)", branch: "feat/integrasi", commitMsg: "feat: dashboard", desc: "Buat DashboardDao dan tiga kartu ringkasan sesuai kontrak dengan loading dan empty state" },
+        { id: "D2", memberId: "panji", stage: "07. Integrasi (D2)", branch: "feat/integrasi", commitMsg: "fix: refresh lintas tab", desc: "Pastikan refresh setiap tab dibuka dan setelah transaksi/form; uji lintas modul" },
+        { id: "Q2", memberId: "panji", stage: "08. Finalisasi (Q2)", branch: "feat/finalisasi", commitMsg: "docs: README dan hasil pengujian", desc: "Susun README dari dokumentasi modul, cara install/run, fitur, anggota, dan hasil uji aktual" }
+      ];
+
+      const REQUIRED_BRANCHES = ["main", "feat/alat", "feat/peminjam", "feat/peminjaman", "feat/integrasi", "feat/finalisasi"];
+
+      const state = {
+        config: loadConfig(),
+        branches: [],
+        commits: [], // raw deduplicated commits from GitHub
+        commitStats: loadStatsCache(), // { "owner/repo@sha": { additions, deletions, total, filesCount } }
+        memberFilter: "all",
+        guideFilter: "all",
+        searchQuery: "",
+        isLoading: false,
+        isSyncing: false,
+        rateLimit: null,
+        lastFetchedAt: null,
+        lastCheckAtMs: 0,
+        lastNewPushAt: null,
+        branchesEtag: null,
+        branchHeadsSignature: "",
+        pollTimerId: null,
+        lastTriggerEl: null
+      };
+
+      const el = {
+        repoUrlLink: document.getElementById("repo-url-link"),
+        syncMeta: document.getElementById("sync-meta"),
+        refreshBtn: document.getElementById("refresh-btn"),
+        openSettingsBtn: document.getElementById("open-settings-btn"),
+        themeToggleBtn: document.getElementById("theme-toggle-btn"),
+        branchSelect: document.getElementById("branch-select"),
+        scopeSelect: document.getElementById("scope-select"),
+        projectCommitsField: document.getElementById("project-commits-field"),
+        projectLinesField: document.getElementById("project-lines-field"),
+        projectCommitsInput: document.getElementById("project-commits-input"),
+        projectLinesInput: document.getElementById("project-lines-input"),
+        metricSelect: document.getElementById("metric-select"),
+        autoRefreshSelect: document.getElementById("auto-refresh-select"),
+        excludeMergesChk: document.getElementById("exclude-merges-chk"),
+        excludeSetupLinesChk: document.getElementById("exclude-setup-lines-chk"),
+        loadingBanner: document.getElementById("loading-banner"),
+        loadingDetail: document.getElementById("loading-detail"),
+        errorBanner: document.getElementById("error-banner"),
+        errorTitle: document.getElementById("error-title"),
+        errorDetail: document.getElementById("error-detail"),
+        errorRetryBtn: document.getElementById("error-retry-btn"),
+        formulaCaption: document.getElementById("formula-caption"),
+        targetSummaryText: document.getElementById("target-summary-text"),
+        actualSummaryText: document.getElementById("actual-summary-text"),
+        gapSummaryLine: document.getElementById("gap-summary-line"),
+        targetBarPanji: document.getElementById("target-bar-panji"),
+        targetBarDodi: document.getElementById("target-bar-dodi"),
+        targetBarDewa: document.getElementById("target-bar-dewa"),
+        actualBarPanji: document.getElementById("actual-bar-panji"),
+        actualBarDodi: document.getElementById("actual-bar-dodi"),
+        actualBarDewa: document.getElementById("actual-bar-dewa"),
+        memberCardsGrid: document.getElementById("member-cards-grid"),
+        unmappedSection: document.getElementById("unmapped-section"),
+        unmappedList: document.getElementById("unmapped-list"),
+        guideProgressLabel: document.getElementById("guide-progress-label"),
+        branchStatusStrip: document.getElementById("branch-status-strip"),
+        guideStepsList: document.getElementById("guide-steps-list"),
+        guideFilterBtns: Array.from(document.querySelectorAll("[data-guide-filter]")),
+        commitsCountLabel: document.getElementById("commits-count-label"),
+        commitTableContainer: document.getElementById("commit-table-container"),
+        commitSearchInput: document.getElementById("commit-search-input"),
+        rateLimitNote: document.getElementById("rate-limit-note"),
+        filterBtns: Array.from(document.querySelectorAll("[data-member-filter]")),
+        settingsDialog: document.getElementById("settings-dialog"),
+        settingsForm: document.getElementById("settings-form"),
+        closeSettingsBtn: document.getElementById("close-settings-btn"),
+        cancelSettingsBtn: document.getElementById("cancel-settings-btn"),
+        resetSettingsBtn: document.getElementById("reset-settings-btn"),
+        cfgRepo: document.getElementById("cfg-repo"),
+        cfgToken: document.getElementById("cfg-token"),
+        cfgAliasPanji: document.getElementById("cfg-alias-panji"),
+        cfgTargetPanji: document.getElementById("cfg-target-panji"),
+        cfgAliasDodi: document.getElementById("cfg-alias-dodi"),
+        cfgTargetDodi: document.getElementById("cfg-target-dodi"),
+        cfgAliasDewa: document.getElementById("cfg-alias-dewa"),
+        cfgTargetDewa: document.getElementById("cfg-target-dewa"),
+        settingsValidationMsg: document.getElementById("settings-validation-msg")
+      };
+
+      /* ========================================================================
+         Persistence & Helpers
+         ======================================================================== */
+      function cloneDefaultConfig() {
+        return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+      }
+
+      function loadConfig() {
+        try {
+          const raw = localStorage.getItem(STORAGE_CONFIG_KEY);
+          if (!raw) {
+            const def = cloneDefaultConfig();
+            const prevRaw = localStorage.getItem(STORAGE_CONFIG_V2_KEY) || localStorage.getItem(STORAGE_CONFIG_V1_KEY);
+            if (prevRaw) {
+              const prev = JSON.parse(prevRaw);
+              if (prev.repoInput) def.repoInput = prev.repoInput;
+              if (prev.token) def.token = prev.token;
+              if (prev.members) {
+                for (const k of ["panji", "dodi", "dewa"]) {
+                  if (prev.members[k]?.aliases) def.members[k].aliases = prev.members[k].aliases;
+                  if (typeof prev.members[k]?.target === "number") def.members[k].target = prev.members[k].target;
+                }
+              }
+            }
+            return def;
+          }
+          const parsed = JSON.parse(raw);
+          const def = cloneDefaultConfig();
+          return {
+            ...def,
+            ...parsed,
+            members: {
+              panji: { ...def.members.panji, ...(parsed.members && parsed.members.panji) },
+              dodi: { ...def.members.dodi, ...(parsed.members && parsed.members.dodi) },
+              dewa: { ...def.members.dewa, ...(parsed.members && parsed.members.dewa) }
+            }
+          };
+        } catch {
+          return cloneDefaultConfig();
+        }
+      }
+
+      function saveConfig() {
+        try {
+          localStorage.setItem(STORAGE_CONFIG_KEY, JSON.stringify(state.config));
+        } catch {
+          // Ignore storage quota errors
+        }
+      }
+
+      function loadStatsCache() {
+        try {
+          const raw = localStorage.getItem(STORAGE_STATS_CACHE_KEY);
+          return raw ? JSON.parse(raw) : {};
+        } catch {
+          return {};
+        }
+      }
+
+      function saveStatsCache() {
+        try {
+          localStorage.setItem(STORAGE_STATS_CACHE_KEY, JSON.stringify(state.commitStats));
+        } catch {
+          // Ignore storage quota errors
+        }
+      }
+
+      function parseRepoSlug(input) {
+        const cleaned = (input || "").trim().replace(/\.git$/i, "").replace(/\/+$/, "");
+        if (!cleaned) return null;
+        const ghMatch = cleaned.match(/github\.com\/([^/\s]+)\/([^/\s]+)/i);
+        if (ghMatch) {
+          return `${ghMatch[1]}/${ghMatch[2]}`;
+        }
+        const shortMatch = cleaned.match(/^([^/\s]+)\/([^/\s]+)$/);
+        if (shortMatch) {
+          return `${shortMatch[1]}/${shortMatch[2]}`;
+        }
+        return null;
+      }
+
+      function parseAliases(str) {
+        return String(str || "")
+          .split(",")
+          .map((s) => s.trim().toLowerCase())
+          .filter(Boolean);
+      }
+
+      function escapeHtml(text) {
+        return String(text ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function formatDateTime(iso) {
+        if (!iso) return "Belum ada";
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return iso;
+        return new Intl.DateTimeFormat("id-ID", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit"
+        }).format(d);
+      }
+
+      function formatPct(num) {
+        return `${num.toFixed(1)}%`;
+      }
+
+      /* ========================================================================
+         Theme Toggle (R-21 & R-34)
+         ======================================================================== */
+      function initTheme() {
+        let saved = null;
+        try {
+          saved = localStorage.getItem(STORAGE_THEME_KEY);
+        } catch {
+          saved = null;
+        }
+        const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        const initial = saved || (prefersDark ? "dark" : "light");
+        applyTheme(initial);
+      }
+
+      function applyTheme(mode) {
+        document.documentElement.setAttribute("data-theme", mode);
+        const isDark = mode === "dark";
+        el.themeToggleBtn.setAttribute("aria-pressed", String(isDark));
+        el.themeToggleBtn.textContent = isDark ? "Mode Terang" : "Mode Gelap";
+        try {
+          localStorage.setItem(STORAGE_THEME_KEY, mode);
+        } catch {
+          // Ignore storage error
+        }
+      }
+
+      /* ========================================================================
+         GitHub API Fetching (Real-Time + Cache Bypass)
+         ======================================================================== */
+      async function ghFetch(url, options = {}) {
+        const headers = {
+          Accept: "application/vnd.github+json"
+        };
+        if (state.config.token && state.config.token.trim()) {
+          headers.Authorization = `Bearer ${state.config.token.trim()}`;
+        }
+        if (options.etag) {
+          headers["If-None-Match"] = options.etag;
+        }
+
+        let res;
+        try {
+          res = await fetch(url, { headers, cache: "no-store" });
+        } catch (networkErr) {
+          if (options.etag) {
+            delete headers["If-None-Match"];
+            res = await fetch(url, { headers, cache: "no-store" });
+          } else {
+            throw networkErr;
+          }
+        }
+
+        const remaining = res.headers.get("X-RateLimit-Remaining");
+        const limit = res.headers.get("X-RateLimit-Limit");
+        const reset = res.headers.get("X-RateLimit-Reset");
+        if (remaining !== null && limit !== null) {
+          state.rateLimit = { remaining: Number(remaining), limit: Number(limit), reset: Number(reset) };
+          renderRateLimit();
+        }
+
+        if (res.status === 304) {
+          return { notModified: true, etag: options.etag, data: null };
+        }
+
+        if (!res.ok) {
+          const err = new Error(`GitHub API HTTP ${res.status}`);
+          err.status = res.status;
+          err.rateLimit = state.rateLimit;
+          throw err;
+        }
+
+        const etag = res.headers.get("ETag") || null;
+        const data = await res.json();
+        return options.withMeta ? { notModified: false, etag, data } : data;
+      }
+
+      function computeBranchHeadsSignature(branches) {
+        return (branches || [])
+          .map((b) => `${b.name}:${b.commit?.sha || ""}`)
+          .sort()
+          .join("|");
+      }
+
+      function setLoading(active, detailText = "") {
+        state.isLoading = active;
+        el.refreshBtn.disabled = active;
+        el.branchSelect.disabled = active;
+        if (active) {
+          el.loadingBanner.classList.remove("hidden");
+          el.loadingDetail.textContent = detailText;
+          el.errorBanner.classList.add("hidden");
+        } else {
+          el.loadingBanner.classList.add("hidden");
+        }
+      }
+
+      function showError(title, detail) {
+        el.errorTitle.textContent = title;
+        el.errorDetail.textContent = detail;
+        el.errorBanner.classList.remove("hidden");
+      }
+
+      function appendCacheBuster(url) {
+        const sep = url.includes("?") ? "&" : "?";
+        return `${url}${sep}_t=${Date.now()}`;
+      }
+
+      async function loadGitHubData(options = {}) {
+        const silent = Boolean(options.silent);
+        const forceFresh = Boolean(options.forceFresh);
+
+        if (state.isSyncing) {
+          return;
+        }
+
+        const slug = parseRepoSlug(state.config.repoInput);
+        if (!slug) {
+          if (!silent) {
+            showError(
+              "Format repository tidak valid",
+              "Buka Pengaturan Repo & Anggota lalu masukkan URL GitHub atau format owner/repo yang benar."
+            );
+            renderAll();
+          }
+          return;
+        }
+
+        state.isSyncing = true;
+        state.lastCheckAtMs = Date.now();
+        el.repoUrlLink.textContent = slug;
+        el.repoUrlLink.href = `https://github.com/${slug}`;
+
+        if (!silent) {
+          setLoading(true, `Mengambil daftar branch dari ${slug}...`);
+        }
+
+        try {
+          const branchesBaseUrl = `https://api.github.com/repos/${slug}/branches?per_page=100`;
+          const branchesUrl = forceFresh ? appendCacheBuster(branchesBaseUrl) : branchesBaseUrl;
+          const branchRes = await ghFetch(branchesUrl, {
+            withMeta: true,
+            etag: !forceFresh && silent && state.branchesEtag ? state.branchesEtag : null
+          });
+
+          if (branchRes.notModified) {
+            state.lastFetchedAt = new Date().toISOString();
+            renderHeaderMeta(computeSummary());
+            return;
+          }
+
+          if (branchRes.etag) {
+            state.branchesEtag = branchRes.etag;
+          }
+
+          const branches = Array.isArray(branchRes.data) ? branchRes.data : [];
+          const nextSignature = computeBranchHeadsSignature(branches);
+
+          if (silent && state.commits.length > 0 && nextSignature === state.branchHeadsSignature) {
+            state.lastFetchedAt = new Date().toISOString();
+            renderHeaderMeta(computeSummary());
+            return;
+          }
+
+          const hadCommitsBefore = state.commits.length > 0;
+          const headsChanged = nextSignature !== state.branchHeadsSignature;
+          state.branches = branches;
+          state.branchHeadsSignature = nextSignature;
+          populateBranchSelect();
+
+          const selectedBranch = state.config.branch;
+          const commitMap = new Map();
+
+          if (selectedBranch === "__ALL__") {
+            const branchList = state.branches.length ? state.branches : [{ name: "main", commit: null }];
+            for (let i = 0; i < branchList.length; i++) {
+              const bObj = branchList[i];
+              const bName = bObj.name;
+              const shaRef = bObj.commit?.sha || bName;
+              if (!silent) {
+                setLoading(true, `Mengambil commit dari branch "${bName}" (${i + 1}/${branchList.length})...`);
+              }
+              const commitsUrl = `https://api.github.com/repos/${slug}/commits?sha=${encodeURIComponent(shaRef)}&per_page=100`;
+              const list = await ghFetch(forceFresh && shaRef === bName ? appendCacheBuster(commitsUrl) : commitsUrl);
+              for (const c of list) {
+                if (!commitMap.has(c.sha)) {
+                  commitMap.set(c.sha, { ...c, _branches: [bName] });
+                } else {
+                  commitMap.get(c.sha)._branches.push(bName);
+                }
+              }
+            }
+          } else {
+            const bObj = state.branches.find((b) => b.name === selectedBranch);
+            const shaRef = (bObj && bObj.commit?.sha) || selectedBranch;
+            if (!silent) {
+              setLoading(true, `Mengambil commit dari branch "${selectedBranch}"...`);
+            }
+            const commitsUrl = `https://api.github.com/repos/${slug}/commits?sha=${encodeURIComponent(shaRef)}&per_page=100`;
+            const list = await ghFetch(forceFresh && shaRef === selectedBranch ? appendCacheBuster(commitsUrl) : commitsUrl);
+            for (const c of list) {
+              commitMap.set(c.sha, { ...c, _branches: [selectedBranch] });
+            }
+          }
+
+          const commits = Array.from(commitMap.values()).sort((a, b) => {
+            const da = new Date(a.commit?.author?.date || 0).getTime();
+            const db = new Date(b.commit?.author?.date || 0).getTime();
+            return db - da;
+          });
+
+          state.commits = commits;
+          if (hadCommitsBefore && headsChanged) {
+            state.lastNewPushAt = new Date().toISOString();
+          }
+
+          // Fetch individual commit line stats if not already cached
+          const uncached = commits.filter((c) => !state.commitStats[`${slug}@${c.sha}`]);
+          const maxStatsFetch = Math.min(uncached.length, 45);
+          let statsPartialWarning = false;
+
+          for (let i = 0; i < maxStatsFetch; i++) {
+            const c = uncached[i];
+            if (!silent) {
+              setLoading(true, `Mengambil detail baris kode commit (${i + 1}/${maxStatsFetch})...`);
+            }
+            try {
+              const detail = await ghFetch(`https://api.github.com/repos/${slug}/commits/${c.sha}`);
+              state.commitStats[`${slug}@${c.sha}`] = {
+                additions: detail.stats?.additions || 0,
+                deletions: detail.stats?.deletions || 0,
+                total: detail.stats?.total || 0,
+                filesCount: Array.isArray(detail.files) ? detail.files.length : 0
+              };
+            } catch (err) {
+              statsPartialWarning = true;
+              break;
+            }
+          }
+
+          saveStatsCache();
+          state.lastFetchedAt = new Date().toISOString();
+          if (!silent) {
+            setLoading(false);
+          } else {
+            el.errorBanner.classList.add("hidden");
+          }
+
+          if (statsPartialWarning || uncached.length > maxStatsFetch) {
+            showError(
+              "Detail baris kode baru dimuat sebagian",
+              "Batas request GitHub API terbatas untuk mode tanpa token. Anda tetap bisa melihat jumlah commit, atau isi GitHub Token opsional di Pengaturan."
+            );
+          }
+
+          renderAll();
+        } catch (err) {
+          if (!silent) {
+            setLoading(false);
+            if (err.status === 404) {
+              showError(
+                "Repository atau branch tidak ditemukan (404)",
+                `Pastikan repository "${slug}" bersifat public dan URL sudah benar. Jika private, masukkan GitHub Token di Pengaturan.`
+              );
+            } else if (err.status === 403) {
+              const resetTime = err.rateLimit?.reset
+                ? formatDateTime(new Date(err.rateLimit.reset * 1000).toISOString())
+                : "beberapa saat lagi";
+              showError(
+                "Batas akses GitHub API tercapai (403 Rate Limit)",
+                `Kuota API tanpa token sudah habis dan akan pulih pada ${resetTime}. Masukkan GitHub Token opsional di Pengaturan untuk langsung lanjut.`
+              );
+            } else if (err.status === 409) {
+              state.commits = [];
+              renderAll();
+            } else {
+              showError(
+                "Tidak dapat terhubung ke GitHub API",
+                `Periksa koneksi internet Anda lalu coba lagi. Detail: ${err.message}`
+              );
+            }
+            renderAll();
+          } else if (err.status === 403) {
+            renderHeaderMeta(computeSummary());
+          }
+        } finally {
+          state.isSyncing = false;
+          scheduleNextPoll();
+        }
+      }
+
+      function scheduleNextPoll() {
+        if (state.pollTimerId) {
+          clearTimeout(state.pollTimerId);
+          state.pollTimerId = null;
+        }
+        const sec = Number(state.config.autoRefreshSec ?? 10);
+        if (!sec || sec <= 0) {
+          return;
+        }
+
+        let effectiveSec = sec;
+        const hasToken = Boolean(state.config.token && state.config.token.trim());
+        if (!hasToken && state.rateLimit && state.rateLimit.remaining <= 5) {
+          effectiveSec = Math.max(sec, 60);
+        }
+
+        state.pollTimerId = setTimeout(() => {
+          if (document.hidden) {
+            scheduleNextPoll();
+            return;
+          }
+          loadGitHubData({ silent: true, forceFresh: false });
+        }, effectiveSec * 1000);
+      }
+
+      function populateBranchSelect() {
+        const current = state.config.branch;
+        const opts = ['<option value="__ALL__">Semua Branch (gabung unik)</option>'];
+        for (const b of state.branches) {
+          opts.push(`<option value="${escapeHtml(b.name)}">${escapeHtml(b.name)}</option>`);
+        }
+        el.branchSelect.innerHTML = opts.join("");
+        const hasCurrent = current === "__ALL__" || state.branches.some((b) => b.name === current);
+        el.branchSelect.value = hasCurrent ? current : "__ALL__";
+        state.config.branch = el.branchSelect.value;
+      }
+
+      /* ========================================================================
+         Contribution Calculation
+         ======================================================================== */
+      function resolveMemberForCommit(commit) {
+        const login = (commit.author?.login || "").trim().toLowerCase();
+        const authorName = (commit.commit?.author?.name || "").trim().toLowerCase();
+        const authorEmail = (commit.commit?.author?.email || "").trim().toLowerCase();
+
+        for (const key of ["panji", "dodi", "dewa"]) {
+          const aliases = state.config.members[key].aliases.map((a) => a.toLowerCase());
+          if (
+            (login && aliases.includes(login)) ||
+            (authorName && aliases.includes(authorName)) ||
+            (authorEmail && aliases.includes(authorEmail))
+          ) {
+            return key;
+          }
+        }
+        return "unmapped";
+      }
+
+      function computeSummary() {
+        const slug = parseRepoSlug(state.config.repoInput) || "";
+        const excludeMerges = state.config.excludeMerges;
+        const metric = state.config.metric;
+
+        const activeCommits = state.commits.filter((c) => {
+          if (excludeMerges && Array.isArray(c.parents) && c.parents.length > 1) {
+            return false;
+          }
+          return true;
+        });
+
+        const buckets = {
+          panji: { commits: 0, additions: 0, deletions: 0, lines: 0, latestDate: null, list: [] },
+          dodi: { commits: 0, additions: 0, deletions: 0, lines: 0, latestDate: null, list: [] },
+          dewa: { commits: 0, additions: 0, deletions: 0, lines: 0, latestDate: null, list: [] }
+        };
+
+        const unmappedAuthors = new Map();
+        const enrichedCommits = [];
+
+        for (const c of activeCommits) {
+          const memberId = resolveMemberForCommit(c);
+          const stat = state.commitStats[`${slug}@${c.sha}`] || { additions: 0, deletions: 0, total: 0, filesCount: 0 };
+          const additions = stat.additions || 0;
+          const deletions = stat.deletions || 0;
+          const rawLines = additions + deletions;
+          const firstLine = (c.commit?.message || "").split("\n")[0].trim().toLowerCase();
+          const isSetupCommit =
+            (c.sha || "").toLowerCase().startsWith("51c6fa1") ||
+            firstLine.startsWith("chore(setup)");
+          const countedLines = state.config.excludeSetupLines && isSetupCommit ? 0 : rawLines;
+          const commitDate = c.commit?.author?.date || null;
+
+          enrichedCommits.push({
+            ...c,
+            _memberId: memberId,
+            _additions: additions,
+            _deletions: deletions,
+            _lines: rawLines,
+            _countedLines: countedLines,
+            _isSetupCommit: isSetupCommit,
+            _hasStats: Boolean(state.commitStats[`${slug}@${c.sha}`])
+          });
+
+          if (memberId === "unmapped") {
+            const login = c.author?.login || "";
+            const name = c.commit?.author?.name || "Tanpa Nama";
+            const email = c.commit?.author?.email || "";
+            const key = `${login}|${name}|${email}`.toLowerCase();
+            if (!unmappedAuthors.has(key)) {
+              unmappedAuthors.set(key, {
+                key,
+                login,
+                name,
+                email,
+                commits: 0,
+                lines: 0
+              });
+            }
+            const entry = unmappedAuthors.get(key);
+            entry.commits += 1;
+            entry.lines += rawLines;
+          } else {
+            const b = buckets[memberId];
+            b.commits += 1;
+            b.additions += additions;
+            b.deletions += deletions;
+            b.lines += countedLines;
+            b.rawLines = (b.rawLines || 0) + rawLines;
+            b.list.push(c);
+            if (commitDate && (!b.latestDate || new Date(commitDate) > new Date(b.latestDate))) {
+              b.latestDate = commitDate;
+            }
+          }
+        }
+
+        const totalMappedCommits = buckets.panji.commits + buckets.dodi.commits + buckets.dewa.commits;
+        const totalMappedLines = buckets.panji.lines + buckets.dodi.lines + buckets.dewa.lines;
+        const scopeMode = state.config.scopeMode === "relative" ? "relative" : "project";
+        const projectTargetCommits = Math.max(1, Number(state.config.projectTargetCommits) || 32);
+        const projectTargetLines = Math.max(1, Number(state.config.projectTargetLines) || 12000);
+
+        const targetSum =
+          (Number(state.config.members.panji.target) || 0) +
+          (Number(state.config.members.dodi.target) || 0) +
+          (Number(state.config.members.dewa.target) || 0) || 100;
+
+        let commitScale = 0;
+        let lineScale = 0;
+        if (scopeMode === "project") {
+          commitScale = projectTargetCommits;
+          lineScale = projectTargetLines;
+        } else {
+          for (const key of ["panji", "dodi", "dewa"]) {
+            const ratio = (Number(state.config.members[key].target) || 0) / targetSum;
+            if (ratio > 0) {
+              commitScale = Math.max(commitScale, buckets[key].commits / ratio);
+              lineScale = Math.max(lineScale, buckets[key].lines / ratio);
+            }
+          }
+        }
+
+        const shares = {};
+        let totalProjectProgress = 0;
+        for (const key of ["panji", "dodi", "dewa"]) {
+          const b = buckets[key];
+          const targetPct = Number(state.config.members[key].target) || 0;
+          const targetRatio = targetPct / targetSum;
+
+          let commitPct = 0;
+          let linePct = 0;
+          if (scopeMode === "project") {
+            commitPct = (b.commits / projectTargetCommits) * 100;
+            linePct = (b.lines / projectTargetLines) * 100;
+          } else {
+            commitPct = totalMappedCommits > 0 ? (b.commits / totalMappedCommits) * 100 : 0;
+            linePct = totalMappedLines > 0 ? (b.lines / totalMappedLines) * 100 : commitPct;
+          }
+
+          let actualPct = 0;
+          if (totalMappedCommits === 0) {
+            actualPct = 0;
+          } else if (metric === "commits") {
+            actualPct = commitPct;
+          } else if (metric === "lines") {
+            actualPct = scopeMode === "project" ? linePct : (totalMappedLines > 0 ? linePct : 0);
+          } else {
+            actualPct = scopeMode === "project"
+              ? (commitPct + linePct) / 2
+              : (totalMappedLines > 0 ? (commitPct + linePct) / 2 : commitPct);
+          }
+
+          totalProjectProgress += actualPct;
+
+          const deltaPct = actualPct - targetPct;
+          const neededPct = Math.max(0, targetPct - actualPct);
+          const excessPct = Math.max(0, actualPct - targetPct);
+          const targetCommitsQuota = commitScale * targetRatio;
+          const targetLinesQuota = lineScale * targetRatio;
+          const neededCommits = Math.max(0, Math.ceil(targetCommitsQuota - b.commits));
+          const neededLines = Math.max(0, Math.round(targetLinesQuota - b.lines));
+
+          shares[key] = {
+            ...b,
+            commitPct,
+            linePct,
+            actualPct,
+            targetPct,
+            deltaPct,
+            neededPct,
+            excessPct,
+            targetCommitsQuota,
+            targetLinesQuota,
+            neededCommits,
+            neededLines
+          };
+        }
+
+        return {
+          scopeMode,
+          projectTargetCommits,
+          projectTargetLines,
+          totalProjectProgress,
+          totalActiveCommits: activeCommits.length,
+          totalMappedCommits,
+          totalMappedLines,
+          shares,
+          unmappedAuthors: Array.from(unmappedAuthors.values()),
+          enrichedCommits
+        };
+      }
+
+      /* ========================================================================
+         Rendering
+         ======================================================================== */
+      function renderAll() {
+        const summary = computeSummary();
+        renderHeaderMeta(summary);
+        renderComparisonBars(summary);
+        renderMemberCards(summary);
+        renderUnmappedPanel(summary);
+        renderGuideChecklist(summary);
+        renderCommitTable(summary);
+      }
+
+      function renderRateLimit() {
+        if (!state.rateLimit) {
+          el.rateLimitNote.textContent = "";
+          return;
+        }
+        el.rateLimitNote.textContent = `Sisa kuota GitHub API: ${state.rateLimit.remaining}/${state.rateLimit.limit}`;
+      }
+
+      function renderHeaderMeta(summary) {
+        const autoSec = Number(state.config.autoRefreshSec ?? 10);
+        const autoLabel = autoSec > 0 ? `Auto-sync ${autoSec} detik` : "Auto-sync mati";
+        if (state.lastFetchedAt) {
+          const pushNotice = state.lastNewPushAt
+            ? ` | Push baru terdeteksi (${formatDateTime(state.lastNewPushAt)})`
+            : "";
+          el.syncMeta.textContent = `${autoLabel} | Dicek ${formatDateTime(state.lastFetchedAt)} | ${summary.totalActiveCommits} commit aktif${pushNotice}`;
+        } else {
+          el.syncMeta.textContent = `${autoLabel} | Siap memuat data dari GitHub API.`;
+        }
+      }
+
+      function renderComparisonBars(summary) {
+        const m = state.config.members;
+        const tPanji = Number(m.panji.target) || 0;
+        const tDodi = Number(m.dodi.target) || 0;
+        const tDewa = Number(m.dewa.target) || 0;
+        const tSum = tPanji + tDodi + tDewa || 100;
+
+        el.formulaCaption.textContent = `Target kelompok: Panji ${tPanji}%, Dodi ${tDodi}%, Dewa ${tDewa}%.`;
+        el.targetSummaryText.textContent = `Panji ${tPanji}% | Dodi ${tDodi}% | Dewa ${tDewa}%`;
+
+        el.targetBarPanji.style.width = `${(tPanji / tSum) * 100}%`;
+        el.targetBarPanji.textContent = tPanji >= 10 ? `${tPanji}%` : "";
+        el.targetBarDodi.style.width = `${(tDodi / tSum) * 100}%`;
+        el.targetBarDodi.textContent = tDodi >= 10 ? `${tDodi}%` : "";
+        el.targetBarDewa.style.width = `${(tDewa / tSum) * 100}%`;
+        el.targetBarDewa.textContent = tDewa >= 10 ? `${tDewa}%` : "";
+
+        const aPanji = summary.shares.panji.actualPct;
+        const aDodi = summary.shares.dodi.actualPct;
+        const aDewa = summary.shares.dewa.actualPct;
+
+        if (summary.totalMappedCommits === 0) {
+          el.actualSummaryText.textContent = "Belum ada commit yang terpetakan ke anggota.";
+          el.actualBarPanji.style.width = "0%";
+          el.actualBarPanji.textContent = "";
+          el.actualBarDodi.style.width = "0%";
+          el.actualBarDodi.textContent = "";
+          el.actualBarDewa.style.width = "0%";
+          el.actualBarDewa.textContent = "";
+        } else if (summary.scopeMode === "project") {
+          const barScale = Math.max(100, summary.totalProjectProgress);
+          const wPanji = (aPanji / barScale) * 100;
+          const wDodi = (aDodi / barScale) * 100;
+          const wDewa = (aDewa / barScale) * 100;
+          const remainingApp = Math.max(0, 100 - summary.totalProjectProgress);
+
+          el.actualSummaryText.textContent =
+            `Aplikasi selesai ${formatPct(summary.totalProjectProgress)} dari 100% (kurang ${formatPct(remainingApp)}) | Panji ${formatPct(aPanji)}, Dodi ${formatPct(aDodi)}, Dewa ${formatPct(aDewa)}`;
+          el.actualBarPanji.style.width = `${wPanji}%`;
+          el.actualBarPanji.textContent = wPanji >= 10 ? formatPct(aPanji) : "";
+          el.actualBarDodi.style.width = `${wDodi}%`;
+          el.actualBarDodi.textContent = wDodi >= 10 ? formatPct(aDodi) : "";
+          el.actualBarDewa.style.width = `${wDewa}%`;
+          el.actualBarDewa.textContent = wDewa >= 10 ? formatPct(aDewa) : "";
+        } else {
+          el.actualSummaryText.textContent = `Panji ${formatPct(aPanji)} | Dodi ${formatPct(aDodi)} | Dewa ${formatPct(aDewa)}`;
+          el.actualBarPanji.style.width = `${aPanji}%`;
+          el.actualBarPanji.textContent = aPanji >= 12 ? formatPct(aPanji) : "";
+          el.actualBarDodi.style.width = `${aDodi}%`;
+          el.actualBarDodi.textContent = aDodi >= 12 ? formatPct(aDodi) : "";
+          el.actualBarDewa.style.width = `${aDewa}%`;
+          el.actualBarDewa.textContent = aDewa >= 12 ? formatPct(aDewa) : "";
+        }
+
+        const gapParts = ["panji", "dodi", "dewa"].map((id) => {
+          const name = state.config.members[id].name;
+          const s = summary.shares[id];
+          if (summary.totalMappedCommits === 0) {
+            return `${name} kurang ${formatPct(s.targetPct)}`;
+          }
+          if (s.neededPct > 0.05) {
+            return `${name} kurang ${formatPct(s.neededPct)} lagi`;
+          }
+          if (s.excessPct > 0.05) {
+            return summary.scopeMode === "project"
+              ? `${name} sudah melewati target (+${formatPct(s.excessPct)})`
+              : `${name} sudah cukup (+${formatPct(s.excessPct)})`;
+          }
+          return `${name} sudah pas`;
+        });
+        const overEstimateNote =
+          summary.scopeMode === "project" && summary.totalProjectProgress > 100
+            ? " | Catatan: progres melebihi estimasi target proyek awal, naikkan Target commit/baris selesai jika proyek membesar."
+            : "";
+        el.gapSummaryLine.textContent = `Kebutuhan agar pas target: ${gapParts.join(" | ")}${overEstimateNote}`;
+      }
+
+      function getMemberStatus(share, scopeMode) {
+        if (share.commits === 0) {
+          return { label: "Belum ada push", cls: "status-behind" };
+        }
+        if (scopeMode === "project") {
+          if (share.neededPct > 1) {
+            return { label: "Masih berjalan", cls: "status-warn" };
+          }
+          if (share.excessPct > 5) {
+            return { label: "Melebihi target", cls: "status-ok" };
+          }
+          return { label: "Target tercapai", cls: "status-ok" };
+        }
+        if (share.deltaPct < -5) {
+          return { label: "Di bawah target", cls: "status-warn" };
+        }
+        if (share.deltaPct > 5) {
+          return { label: "Melebihi target", cls: "status-ok" };
+        }
+        return { label: "Sesuai target", cls: "status-ok" };
+      }
+
+      function buildActionNote(data, summary) {
+        if (summary.totalMappedCommits === 0) {
+          return `Belum ada push terpetakan. Masih butuh ${formatPct(data.targetPct)} untuk mencapai target ${data.targetPct}%.`;
+        }
+        if (data.neededPct > 0.05) {
+          const linesFmt = data.neededLines.toLocaleString("id-ID");
+          const quotaCommits = Math.round(data.targetCommitsQuota * 10) / 10;
+          const quotaLinesFmt = Math.round(data.targetLinesQuota).toLocaleString("id-ID");
+          if (summary.scopeMode === "project") {
+            if (state.config.metric === "commits") {
+              return `Kurang ${formatPct(data.neededPct)} lagi untuk menyelesaikan jatah ${data.targetPct}% (butuh +${data.neededCommits} commit lagi menuju target ${quotaCommits} commit).`;
+            }
+            if (state.config.metric === "lines") {
+              return `Kurang ${formatPct(data.neededPct)} lagi untuk menyelesaikan jatah ${data.targetPct}% (butuh +${linesFmt} baris lagi menuju target ${quotaLinesFmt} baris).`;
+            }
+            return `Kurang ${formatPct(data.neededPct)} lagi untuk jatah ${data.targetPct}% (sekitar +${data.neededCommits} commit dan +${linesFmt} baris lagi dari target ${quotaCommits} commit / ${quotaLinesFmt} baris).`;
+          }
+          if (state.config.metric === "commits") {
+            return `Kurang ${formatPct(data.neededPct)} lagi agar pas ${data.targetPct}% (tambah sekitar +${data.neededCommits} commit lagi).`;
+          }
+          if (state.config.metric === "lines") {
+            return `Kurang ${formatPct(data.neededPct)} lagi agar pas ${data.targetPct}% (tambah sekitar +${linesFmt} baris kode lagi).`;
+          }
+          return `Kurang ${formatPct(data.neededPct)} lagi agar pas ${data.targetPct}% (perkiraan penyeimbang: +${data.neededCommits} commit / +${linesFmt} baris kode).`;
+        }
+        if (data.excessPct > 0.05) {
+          if (summary.scopeMode === "project") {
+            return `Bagian ${data.targetPct}% sudah tercapai dan melewati ${formatPct(data.excessPct)} dari estimasi proyek saat ini.`;
+          }
+          return `Porsi sudah lewat ${formatPct(data.excessPct)} di atas target ${data.targetPct}%; menunggu push dari anggota lain agar persentase turun pas ke ${data.targetPct}%.`;
+        }
+        return `Porsi sudah pas dengan target ${data.targetPct}%.`;
+      }
+
+      function renderMemberCards(summary) {
+        const order = ["panji", "dodi", "dewa"];
+        const html = order
+          .map((id) => {
+            const cfg = state.config.members[id];
+            const data = summary.shares[id];
+            const status = getMemberStatus(data, summary.scopeMode);
+            const leadClass = id === "panji" ? "member-card-lead" : "";
+            const aliasesText = cfg.aliases.length ? cfg.aliases.join(", ") : "Belum diisi";
+            const actionNote = buildActionNote(data, summary);
+
+            let gapHeading = "Pas";
+            let gapDetail = `tepat di ${data.targetPct}%`;
+            let gapCls = "delta-ok";
+
+            if (data.neededPct > 0.05) {
+              gapHeading = `Kurang ${formatPct(data.neededPct)}`;
+              gapDetail = `lagi ke target ${data.targetPct}%`;
+              gapCls = "delta-need";
+            } else if (data.excessPct > 0.05) {
+              gapHeading = `+${formatPct(data.excessPct)}`;
+              gapDetail = `di atas target ${data.targetPct}%`;
+              gapCls = "delta-ok";
+            }
+
+            const fillWidth = Math.min(100, Math.max(0, data.actualPct));
+            const markerLeft = Math.min(100, Math.max(0, data.targetPct));
+
+            return `
+              <article class="member-card member-${id} ${leadClass}">
+                <div class="member-card-head">
+                  <div class="member-name-wrap">
+                    <span class="member-badge-initial" aria-hidden="true">${escapeHtml(cfg.name.charAt(0))}</span>
+                    <div>
+                      <h3 class="member-name">${escapeHtml(cfg.name)}</h3>
+                      <p class="member-target-label tabular">Target pembagian: ${cfg.target}%</p>
+                    </div>
+                  </div>
+                  <span class="status-tag ${status.cls}">${escapeHtml(status.label)}</span>
+                </div>
+
+                <div class="member-score-block">
+                  <div>
+                    <span class="metric-cell-label">Porsi saat ini</span>
+                    <span class="member-actual-pct tabular">${formatPct(data.actualPct)}</span>
+                  </div>
+                  <div class="member-delta tabular">
+                    <span class="metric-cell-label">Jarak ke target</span>
+                    <span class="${gapCls}">${escapeHtml(gapHeading)}</span>
+                    <span class="metric-cell-label">${escapeHtml(gapDetail)}</span>
+                  </div>
+                </div>
+
+                <div class="target-meter-wrap">
+                  <div class="target-meter-track" role="img" aria-label="${escapeHtml(cfg.name)}: ${formatPct(data.actualPct)} dari target ${data.targetPct}%">
+                    <div class="target-meter-fill" style="width: ${fillWidth}%"></div>
+                    <div class="target-meter-marker" style="left: ${markerLeft}%" title="Garis target ${data.targetPct}%"></div>
+                  </div>
+                  <p class="target-action-note tabular">${escapeHtml(actionNote)}</p>
+                </div>
+
+                <ul class="member-metrics-list">
+                  <li>
+                    <span class="metric-cell-label">Jumlah commit (${escapeHtml(cfg.pdfCommitRange || "-")})</span>
+                    <span class="metric-cell-val tabular">${data.commits} (${formatPct(data.commitPct)})</span>
+                  </li>
+                  <li>
+                    <span class="metric-cell-label">Baris diubah</span>
+                    <span class="metric-cell-val tabular">+${data.additions} / -${data.deletions}</span>
+                  </li>
+                </ul>
+
+                <div class="member-foot">
+                  <span>Tugas modul: <strong>${escapeHtml(cfg.role || "-")}</strong></span>
+                  <span>Push terakhir: <strong>${escapeHtml(formatDateTime(data.latestDate))}</strong></span>
+                  <span>Alias GitHub: <span class="mono">${escapeHtml(aliasesText)}</span></span>
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+
+        el.memberCardsGrid.innerHTML = html;
+      }
+
+      function findMatchingCommitForStep(step) {
+        const target = step.commitMsg.trim().toLowerCase();
+        return state.commits.find((c) => {
+          const firstLine = (c.commit?.message || "").split("\n")[0].trim().toLowerCase();
+          return firstLine === target || firstLine.includes(target);
+        }) || null;
+      }
+
+      function renderGuideChecklist() {
+        const existingBranchNames = new Set(state.branches.map((b) => b.name));
+        el.branchStatusStrip.innerHTML =
+          '<span class="control-label">Branch panduan:</span>' +
+          REQUIRED_BRANCHES.map((bName) => {
+            const exists = existingBranchNames.has(bName);
+            const cls = exists ? "branch-pill branch-pill-ok" : "branch-pill";
+            const statusText = exists ? "Ada di GitHub" : "Belum di-push";
+            return `<span class="${cls}"><span class="mono">${escapeHtml(bName)}</span> <span>(${statusText})</span></span>`;
+          }).join("");
+
+        let doneTotal = 0;
+        const matchedSteps = GUIDE_STEPS.map((step) => {
+          const matched = findMatchingCommitForStep(step);
+          if (matched) doneTotal += 1;
+          return { ...step, matched };
+        });
+
+        el.guideProgressLabel.textContent = `${doneTotal} dari ${GUIDE_STEPS.length} langkah panduan sudah di-push`;
+
+        const visibleSteps = matchedSteps.filter((s) =>
+          state.guideFilter === "all" ? true : s.memberId === state.guideFilter
+        );
+
+        el.guideStepsList.innerHTML = visibleSteps
+          .map((s) => {
+            const memberName = state.config.members[s.memberId].name;
+            const statusBadge = s.matched
+              ? `<a class="status-tag status-ok" href="${escapeHtml(s.matched.html_url || "#")}" target="_blank" rel="noopener noreferrer">Sudah di-push (${escapeHtml(s.matched.sha.slice(0, 7))})</a>`
+              : `<span class="status-tag status-warn">Belum di-push</span>`;
+
+            return `
+              <div class="guide-row">
+                <div class="guide-row-main">
+                  <div class="guide-row-top">
+                    <span class="member-chip chip-${s.memberId}">${escapeHtml(memberName)}</span>
+                    <span class="branch-pill mono">${escapeHtml(s.branch)}</span>
+                    <span class="guide-commit-code">${escapeHtml(s.commitMsg)}</span>
+                  </div>
+                  <p class="guide-row-sub">${escapeHtml(s.stage)} | ${escapeHtml(s.desc)}</p>
+                </div>
+                <div class="guide-row-actions">
+                  ${statusBadge}
+                  <button type="button" class="btn btn-sm" data-copy-commit="${escapeHtml(s.commitMsg)}">Salin pesan</button>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      function syncGuideFilterButtons() {
+        for (const btn of el.guideFilterBtns) {
+          const isMatch = btn.getAttribute("data-guide-filter") === state.guideFilter;
+          btn.setAttribute("aria-pressed", String(isMatch));
+        }
+      }
+
+      function renderUnmappedPanel(summary) {
+        if (!summary.unmappedAuthors.length) {
+          el.unmappedSection.classList.add("hidden");
+          el.unmappedList.innerHTML = "";
+          return;
+        }
+
+        el.unmappedSection.classList.remove("hidden");
+        el.unmappedList.innerHTML = summary.unmappedAuthors
+          .map((u) => {
+            const preferredAlias = u.login || u.email || u.name;
+            const identityDesc = [
+              u.login ? `@${u.login}` : null,
+              u.name,
+              u.email ? `<${u.email}>` : null
+            ]
+              .filter(Boolean)
+              .join(" | ");
+
+            return `
+              <div class="unmapped-row">
+                <div>
+                  <strong>${escapeHtml(identityDesc)}</strong>
+                  <div class="field-hint tabular">${u.commits} commit, ${u.lines} baris diubah</div>
+                </div>
+                <div class="unmapped-actions">
+                  <button type="button" class="btn btn-sm" data-assign-alias="${escapeHtml(preferredAlias)}" data-assign-member="panji">Jadikan Panji</button>
+                  <button type="button" class="btn btn-sm" data-assign-alias="${escapeHtml(preferredAlias)}" data-assign-member="dodi">Jadikan Dodi</button>
+                  <button type="button" class="btn btn-sm" data-assign-alias="${escapeHtml(preferredAlias)}" data-assign-member="dewa">Jadikan Dewa</button>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      function renderCommitTable(summary) {
+        const query = state.searchQuery.trim().toLowerCase();
+        const filtered = summary.enrichedCommits.filter((c) => {
+          if (state.memberFilter !== "all" && c._memberId !== state.memberFilter) {
+            return false;
+          }
+          if (query) {
+            const msg = (c.commit?.message || "").toLowerCase();
+            const sha = (c.sha || "").toLowerCase();
+            const author = `${c.author?.login || ""} ${c.commit?.author?.name || ""}`.toLowerCase();
+            return msg.includes(query) || sha.includes(query) || author.includes(query);
+          }
+          return true;
+        });
+
+        el.commitsCountLabel.textContent = `${filtered.length} dari ${summary.totalActiveCommits} commit ditampilkan`;
+
+        if (state.commits.length === 0) {
+          el.commitTableContainer.innerHTML = `
+            <div class="empty-box">
+              <h3>Belum ada commit pada pilihan branch ini</h3>
+              <p>Jika teman kelompok baru push ke branch lain, pilih "Semua Branch" atau tekan Muat Ulang Data.</p>
+              <button type="button" class="btn" id="empty-reload-btn">Muat Ulang Data</button>
+            </div>
+          `;
+          const btn = document.getElementById("empty-reload-btn");
+          if (btn) btn.addEventListener("click", loadGitHubData);
+          return;
+        }
+
+        if (filtered.length === 0) {
+          el.commitTableContainer.innerHTML = `
+            <div class="empty-box">
+              <h3>Tidak ada commit yang cocok dengan filter</h3>
+              <p>Coba ubah filter anggota atau hapus kata kunci pencarian.</p>
+              <button type="button" class="btn" id="clear-filters-btn">Tampilkan Semua Commit</button>
+            </div>
+          `;
+          const btn = document.getElementById("clear-filters-btn");
+          if (btn) {
+            btn.addEventListener("click", () => {
+              state.memberFilter = "all";
+              state.searchQuery = "";
+              el.commitSearchInput.value = "";
+              syncFilterButtons();
+              renderCommitTable(computeSummary());
+            });
+          }
+          return;
+        }
+
+        const rowsHtml = filtered
+          .map((c) => {
+            const firstLine = (c.commit?.message || "").split("\n")[0];
+            const shortSha = (c.sha || "").slice(0, 7);
+            const authorLabel = c.author?.login ? `@${c.author.login}` : (c.commit?.author?.name || "Tanpa Nama");
+            const dateStr = formatDateTime(c.commit?.author?.date);
+            const branchList = Array.isArray(c._branches) ? c._branches.join(", ") : "";
+            const memberLabel =
+              c._memberId === "unmapped"
+                ? "Belum Terpetakan"
+                : state.config.members[c._memberId].name;
+
+            const statsHtml = c._hasStats
+              ? `<span class="diff-add">+${c._additions}</span> / <span class="diff-del">-${c._deletions}</span>`
+              : `<span class="field-hint">Baris belum dimuat</span>`;
+
+            return `
+              <tr>
+                <td>
+                  <a class="commit-msg-link" href="${escapeHtml(c.html_url || "#")}" target="_blank" rel="noopener noreferrer">${escapeHtml(firstLine)}</a>
+                  <div class="commit-subline">
+                    <span class="mono">${escapeHtml(shortSha)}</span>
+                    <span>Author: ${escapeHtml(authorLabel)}</span>
+                    ${branchList ? `<span>Branch: ${escapeHtml(branchList)}</span>` : ""}
+                  </div>
+                </td>
+                <td>
+                  <span class="member-chip chip-${c._memberId}">${escapeHtml(memberLabel)}</span>
+                </td>
+                <td class="tabular">${statsHtml}</td>
+                <td class="tabular">${escapeHtml(dateStr)}</td>
+              </tr>
+            `;
+          })
+          .join("");
+
+        el.commitTableContainer.innerHTML = `
+          <table class="commit-table">
+            <thead>
+              <tr>
+                <th scope="col">Pekerjaan (Commit)</th>
+                <th scope="col">Anggota</th>
+                <th scope="col">Perubahan Baris</th>
+                <th scope="col">Waktu Push</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml}
+            </tbody>
+          </table>
+        `;
+      }
+
+      function syncFilterButtons() {
+        for (const btn of el.filterBtns) {
+          const isMatch = btn.getAttribute("data-member-filter") === state.memberFilter;
+          btn.setAttribute("aria-pressed", String(isMatch));
+        }
+      }
+
+      /* ========================================================================
+         Settings Modal
+         ======================================================================== */
+      function openSettings(triggerEl) {
+        state.lastTriggerEl = triggerEl || document.activeElement;
+        el.cfgRepo.value = state.config.repoInput;
+        el.cfgToken.value = state.config.token || "";
+        el.cfgAliasPanji.value = state.config.members.panji.aliases.join(", ");
+        el.cfgTargetPanji.value = state.config.members.panji.target;
+        el.cfgAliasDodi.value = state.config.members.dodi.aliases.join(", ");
+        el.cfgTargetDodi.value = state.config.members.dodi.target;
+        el.cfgAliasDewa.value = state.config.members.dewa.aliases.join(", ");
+        el.cfgTargetDewa.value = state.config.members.dewa.target;
+        el.settingsValidationMsg.textContent = "";
+
+        if (typeof el.settingsDialog.showModal === "function") {
+          el.settingsDialog.showModal();
+        } else {
+          el.settingsDialog.setAttribute("open", "");
+        }
+        el.cfgRepo.focus();
+      }
+
+      function closeSettings() {
+        if (typeof el.settingsDialog.close === "function") {
+          el.settingsDialog.close();
+        } else {
+          el.settingsDialog.removeAttribute("open");
+        }
+        if (state.lastTriggerEl && typeof state.lastTriggerEl.focus === "function") {
+          state.lastTriggerEl.focus();
+        }
+      }
+
+      /* ========================================================================
+         Event Listeners
+         ======================================================================== */
+      el.refreshBtn.addEventListener("click", () => loadGitHubData({ forceFresh: true }));
+      el.errorRetryBtn.addEventListener("click", () => loadGitHubData({ forceFresh: true }));
+
+      el.themeToggleBtn.addEventListener("click", () => {
+        const current = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+        applyTheme(current === "dark" ? "light" : "dark");
+      });
+
+      el.branchSelect.addEventListener("change", () => {
+        state.config.branch = el.branchSelect.value;
+        saveConfig();
+        loadGitHubData({ forceFresh: true });
+      });
+
+      el.scopeSelect.addEventListener("change", () => {
+        state.config.scopeMode = el.scopeSelect.value;
+        saveConfig();
+        syncControlsFromConfig();
+        renderAll();
+      });
+
+      el.projectCommitsInput.addEventListener("change", () => {
+        const val = Math.max(1, Number(el.projectCommitsInput.value) || 20);
+        state.config.projectTargetCommits = val;
+        el.projectCommitsInput.value = val;
+        saveConfig();
+        renderAll();
+      });
+
+      el.projectLinesInput.addEventListener("change", () => {
+        const val = Math.max(100, Number(el.projectLinesInput.value) || 25000);
+        state.config.projectTargetLines = val;
+        el.projectLinesInput.value = val;
+        saveConfig();
+        renderAll();
+      });
+
+      el.metricSelect.addEventListener("change", () => {
+        state.config.metric = el.metricSelect.value;
+        saveConfig();
+        syncControlsFromConfig();
+        renderAll();
+      });
+
+      el.autoRefreshSelect.addEventListener("change", () => {
+        state.config.autoRefreshSec = Number(el.autoRefreshSelect.value);
+        saveConfig();
+        renderHeaderMeta(computeSummary());
+        scheduleNextPoll();
+      });
+
+      function triggerImmediateWakeCheck() {
+        const autoSec = Number(state.config.autoRefreshSec ?? 10);
+        if (autoSec <= 0 || document.hidden || state.isSyncing) return;
+        if (Date.now() - state.lastCheckAtMs >= 2500) {
+          loadGitHubData({ silent: true, forceFresh: false });
+        }
+      }
+
+      window.addEventListener("focus", triggerImmediateWakeCheck);
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) {
+          triggerImmediateWakeCheck();
+        }
+      });
+
+      el.excludeMergesChk.addEventListener("change", () => {
+        state.config.excludeMerges = el.excludeMergesChk.checked;
+        saveConfig();
+        renderAll();
+      });
+
+      el.excludeSetupLinesChk.addEventListener("change", () => {
+        state.config.excludeSetupLines = el.excludeSetupLinesChk.checked;
+        saveConfig();
+        renderAll();
+      });
+
+      for (const btn of el.guideFilterBtns) {
+        btn.addEventListener("click", () => {
+          state.guideFilter = btn.getAttribute("data-guide-filter") || "all";
+          syncGuideFilterButtons();
+          renderGuideChecklist();
+        });
+      }
+
+      el.guideStepsList.addEventListener("click", async (ev) => {
+        const btn = ev.target.closest("[data-copy-commit]");
+        if (!btn) return;
+        const msg = btn.getAttribute("data-copy-commit") || "";
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(msg);
+          } else {
+            const ta = document.createElement("textarea");
+            ta.value = msg;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            ta.remove();
+          }
+          btn.textContent = "Tersalin";
+          setTimeout(() => {
+            btn.textContent = "Salin pesan";
+          }, 1500);
+        } catch {
+          btn.textContent = "Gagal salin";
+        }
+      });
+
+      for (const btn of el.filterBtns) {
+        btn.addEventListener("click", () => {
+          state.memberFilter = btn.getAttribute("data-member-filter") || "all";
+          syncFilterButtons();
+          renderCommitTable(computeSummary());
+        });
+      }
+
+      el.commitSearchInput.addEventListener("input", () => {
+        state.searchQuery = el.commitSearchInput.value;
+        renderCommitTable(computeSummary());
+      });
+
+      el.unmappedList.addEventListener("click", (ev) => {
+        const btn = ev.target.closest("[data-assign-alias]");
+        if (!btn) return;
+        const alias = (btn.getAttribute("data-assign-alias") || "").trim().toLowerCase();
+        const memberId = btn.getAttribute("data-assign-member");
+        if (!alias || !state.config.members[memberId]) return;
+
+        if (!state.config.members[memberId].aliases.includes(alias)) {
+          state.config.members[memberId].aliases.push(alias);
+        }
+        saveConfig();
+        renderAll();
+      });
+
+      el.openSettingsBtn.addEventListener("click", () => openSettings(el.openSettingsBtn));
+      el.closeSettingsBtn.addEventListener("click", closeSettings);
+      el.cancelSettingsBtn.addEventListener("click", closeSettings);
+
+      el.settingsDialog.addEventListener("close", () => {
+        if (state.lastTriggerEl && typeof state.lastTriggerEl.focus === "function") {
+          state.lastTriggerEl.focus();
+        }
+      });
+
+      el.resetSettingsBtn.addEventListener("click", () => {
+        state.config = cloneDefaultConfig();
+        state.branchesEtag = null;
+        state.branchHeadsSignature = "";
+        saveConfig();
+        closeSettings();
+        syncControlsFromConfig();
+        loadGitHubData({ forceFresh: true });
+      });
+
+      el.settingsForm.addEventListener("submit", (ev) => {
+        ev.preventDefault();
+        const slug = parseRepoSlug(el.cfgRepo.value);
+        if (!slug) {
+          el.settingsValidationMsg.textContent = "Format repository harus berupa owner/repo atau URL GitHub yang valid.";
+          el.cfgRepo.focus();
+          return;
+        }
+
+        const tPanji = Number(el.cfgTargetPanji.value);
+        const tDodi = Number(el.cfgTargetDodi.value);
+        const tDewa = Number(el.cfgTargetDewa.value);
+        if (tPanji + tDodi + tDewa !== 100) {
+          el.settingsValidationMsg.textContent = `Total target saat ini ${tPanji + tDodi + tDewa}%. Pastikan jumlah ketiganya tepat 100%.`;
+          return;
+        }
+
+        const repoChanged = parseRepoSlug(state.config.repoInput) !== slug;
+        state.config.repoInput = el.cfgRepo.value.trim();
+        state.config.token = el.cfgToken.value.trim();
+        state.config.members.panji.aliases = parseAliases(el.cfgAliasPanji.value);
+        state.config.members.panji.target = tPanji;
+        state.config.members.dodi.aliases = parseAliases(el.cfgAliasDodi.value);
+        state.config.members.dodi.target = tDodi;
+        state.config.members.dewa.aliases = parseAliases(el.cfgAliasDewa.value);
+        state.config.members.dewa.target = tDewa;
+
+        if (repoChanged) {
+          state.config.branch = "__ALL__";
+          state.branchesEtag = null;
+          state.branchHeadsSignature = "";
+        }
+
+        saveConfig();
+        closeSettings();
+        loadGitHubData({ forceFresh: true });
+      });
+
+      function syncControlsFromConfig() {
+        el.scopeSelect.value = state.config.scopeMode || "project";
+        el.projectCommitsInput.value = state.config.projectTargetCommits || 29;
+        el.projectLinesInput.value = state.config.projectTargetLines || 12000;
+        el.metricSelect.value = state.config.metric || "combined";
+        el.autoRefreshSelect.value = String(state.config.autoRefreshSec ?? 10);
+        el.excludeMergesChk.checked = Boolean(state.config.excludeMerges);
+        el.excludeSetupLinesChk.checked = Boolean(state.config.excludeSetupLines);
+
+        const isProject = el.scopeSelect.value === "project";
+        const metric = el.metricSelect.value;
+        el.projectCommitsField.classList.toggle("hidden", !isProject || metric === "lines");
+        el.projectLinesField.classList.toggle("hidden", !isProject || metric === "commits");
+      }
+
+      /* ========================================================================
+         Boot
+         ======================================================================== */
+      initTheme();
+      syncControlsFromConfig();
+      renderAll();
+      loadGitHubData({ forceFresh: true });
+    })();
+  </script>
+</body>
+</html>
